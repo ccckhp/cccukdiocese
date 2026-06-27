@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Find a Parish — CCC UK Diocese</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>☧</text></svg>">
+<style>
+.parish-finder{max-width:700px;margin:0 auto}
+.parish-search{display:flex;gap:8px;margin-bottom:24px}
+.parish-search input{flex:1;padding:10px 14px;font-family:var(--font-sans);font-size:14px;border:1px solid var(--border);border-radius:var(--radius);outline:none;text-transform:uppercase}
+.parish-search input:focus{border-color:var(--accent)}
+.parish-search .btn{padding:10px 24px}
+.parish-hint{font-size:12px;color:var(--text-light);margin-top:-16px;margin-bottom:20px}
+.parish-error{display:none;padding:12px 16px;background:#fef2f2;border:1px solid #fecaca;border-radius:var(--radius);color:#991b1b;font-size:13px;margin-bottom:16px}
+.parish-error.show{display:block}
+.parish-loading{display:none;text-align:center;padding:40px 0;color:var(--text-muted);font-size:14px}
+.parish-loading.show{display:block}
+.parish-loading .spinner{display:inline-block;width:20px;height:20px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .6s linear infinite;margin-right:8px;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+.parish-results{display:none}
+.parish-results.show{display:block}
+.parish-result-count{font-size:13px;color:var(--text-muted);margin-bottom:12px}
+.parish-result{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:12px 16px;border:1px solid var(--border);border-radius:var(--radius);
+  margin-bottom:8px;transition:border-color .15s;
+}
+.parish-result:hover{border-color:var(--accent)}
+.parish-result-info{flex:1}
+.parish-result-name{font-family:var(--font-serif);font-size:16px;font-weight:600;color:var(--navy)}
+.parish-result-province{font-size:12px;color:var(--text-muted);margin-top:1px}
+.parish-result-distance{font-size:13px;font-weight:600;color:var(--accent);white-space:nowrap;margin-left:16px}
+.parish-result-distance span{font-weight:400;color:var(--text-light);font-size:12px}
+.parish-empty{display:none;text-align:center;padding:40px 0;color:var(--text-muted)}
+.parish-empty.show{display:block}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+<div class="utility-bar">
+  <div class="utility-inner">
+    <span class="utility-tagline">Faith across the nation</span>
+    <div class="utility-links">
+      <a href="/parishes/find.html">Find a Parish</a>
+      <a href="/contact/">Contact</a>
+    </div>
+  </div>
+</div>
+<nav class="site-nav">
+<div class="nav-inner">
+  <a href="/" class="nav-brand">
+    <div class="mark">☧</div>
+    <div>
+      CCC UK Diocese
+      <small>Celestial Church of Christ</small>
+    </div>
+  </a>
+  <button class="nav-toggle" id="navToggle" aria-label="Menu">☰</button>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="/">Home</a></li>
+    <li class="has-children">
+      <a href="/about/">About</a>
+      <div class="mega">
+        <div class="mega-col">
+          <a href="/about/" class="mega-item">
+            <span class="mega-icon">☧</span>
+            <span class="mega-text"><span class="mega-title">Overview</span><span class="mega-desc">About the UK Diocese</span></span>
+          </a>
+          <a href="/about/leadership.html" class="mega-item">
+            <span class="mega-icon">✠</span>
+            <span class="mega-text"><span class="mega-title">Leadership</span><span class="mega-desc">Clergy &amp; Diocese Council</span></span>
+          </a>
+          <a href="/about/history.html" class="mega-item">
+            <span class="mega-icon">⌂</span>
+            <span class="mega-text"><span class="mega-title">History</span><span class="mega-desc">Our story of faith</span></span>
+          </a>
+        </div>
+      </div>
+    </li>
+    <li class="has-children">
+      <a href="/ministries/">Ministries</a>
+      <div class="mega">
+        <div class="mega-col">
+          <a href="/ministries/" class="mega-item">
+            <span class="mega-icon">⊕</span>
+            <span class="mega-text"><span class="mega-title">All Ministries</span><span class="mega-desc">Every member in ministry</span></span>
+          </a>
+          <a href="/ministries/youth.html" class="mega-item">
+            <span class="mega-icon">✦</span>
+            <span class="mega-text"><span class="mega-title">Youth</span><span class="mega-desc">Next generation of leaders</span></span>
+          </a>
+          <a href="/ministries/choir.html" class="mega-item">
+            <span class="mega-icon">♪</span>
+            <span class="mega-text"><span class="mega-title">Choir &amp; Worship</span><span class="mega-desc">Lifting holy voices</span></span>
+          </a>
+          <a href="/ministries/welfare.html" class="mega-item">
+            <span class="mega-icon">❤</span>
+            <span class="mega-text"><span class="mega-title">Welfare &amp; Outreach</span><span class="mega-desc">Faith in action</span></span>
+          </a>
+        </div>
+      </div>
+    </li>
+    <li class="has-children">
+      <a href="/faith/">Our Faith</a>
+      <div class="mega">
+        <div class="mega-col">
+          <a href="/faith/" class="mega-item">
+            <span class="mega-icon">✟</span>
+            <span class="mega-text"><span class="mega-title">Overview</span><span class="mega-desc">What we believe</span></span>
+          </a>
+          <a href="/faith/doctrines.html" class="mega-item">
+            <span class="mega-icon">✤</span>
+            <span class="mega-text"><span class="mega-title">Doctrines</span><span class="mega-desc">Foundation of faith</span></span>
+          </a>
+          <a href="/faith/tenets.html" class="mega-item">
+            <span class="mega-icon">☩</span>
+            <span class="mega-text"><span class="mega-title">Tenets of Faith</span><span class="mega-desc">Our confession</span></span>
+          </a>
+        </div>
+      </div>
+    </li>
+    <li><a href="/parishes/">Parishes</a></li>
+    <li><a href="/news/">News</a></li>
+    <li><a href="/contact/">Contact</a></li>
+  </ul>
+  <button class="nav-search" id="navSearch" aria-label="Search">&#x1F50D;</button>
+</div>
+<div class="search-dropdown" id="searchDropdown">
+  <div class="search-inner">
+    <input type="text" placeholder="Search this site..." class="search-input">
+    <button class="search-close" id="searchClose">&times;</button>
+  </div>
+</div>
+</nav>
+</header>
+
+
+
+
+
+<section class="hero hero-sm">
+  <div class="hero-bg">
+    <img src="https://images.unsplash.com/photo-1490641815614-d41589a7f43e?w=1600&q=80" alt="Find a Parish">
+  </div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="hero-tag">Find Us</div>
+    <h1>Find a <span class="accent">Parish</span></h1>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="../">Home</a> <span>/</span>
+      <a href="index.html">Parishes</a> <span>/</span>
+      <span>Find a Parish</span>
+    </div>
+    <div class="section-header">
+      <div class="section-tag">Near You</div>
+      <h2 class="section-title">Search by Postcode</h2>
+      <p class="section-desc">Enter your postcode to find the nearest CCC parishes and their service details.</p>
+    </div>
+    <div class="parish-finder">
+      <div class="parish-search">
+        <input type="text" id="postcodeInput" placeholder="e.g. SW1A 1AA" maxlength="10">
+        <button class="btn btn-primary" id="searchBtn">Search</button>
+      </div>
+      <div class="parish-hint">Enter any UK postcode to find parishes near you, sorted by distance.</div>
+      <div class="parish-error" id="parishError"></div>
+      <div class="parish-loading" id="parishLoading"><span class="spinner"></span> Finding nearby parishes...</div>
+      <div class="parish-results" id="parishResults">
+        <div class="parish-result-count" id="resultCount"></div>
+        <div id="resultsList"></div>
+      </div>
+      <div class="parish-empty" id="parishEmpty">No parishes found near that location. Try a different postcode.</div>
+    </div>
+  </div>
+</section>
+
+<script>
+(function() {
+  var parishes = [
+    {name:"Holy Saviour Parish",addr:"1075 High Road, Chadwell Heath",area:"London",lat:51.557,lng:0.124},
+    {name:"Orisun Ibukun Parish (Fountain of Blessing)",addr:"Unit 2 Selinas Lane, Dagenham RM8 1QH",area:"London",lat:51.548,lng:0.148},
+    {name:"Shiloh Parish",addr:"Unit 4, 5 Towcester Road, Badger Close, London IG2 6AY",area:"London",lat:51.560,lng:0.083},
+    {name:"Mount Moriah Parish",addr:"324 High Road, Guild Hall, Ilford IG1 1QP",area:"London",lat:51.557,lng:0.078},
+    {name:"Ebenezer Parish",addr:"Barking Abbey School, Longbridge Road, Barking IG11 8UF",area:"London",lat:51.536,lng:0.091},
+    {name:"Rehoboth Parish",addr:"13 Bridge Close, Romford RM7 0AU",area:"London",lat:51.571,lng:0.183},
+    {name:"Aduralere Parish \u2013 Essex",addr:"Unit 3, 2-8 Reobuck Road, Hainault IG6 3TU",area:"London",lat:51.603,lng:0.096},
+    {name:"White City Parish",addr:"Princess Hall, King Edward Road, Barking, London",area:"London",lat:51.536,lng:0.077},
+    {name:"Seventh Year Parish",addr:"776A Romford Road, Manor Park, London E12 6BU",area:"London",lat:51.549,lng:0.051},
+    {name:"Hope In The Lord Parish",addr:"48 Gascoigne Road, Barking, London IG11 7JR",area:"London",lat:51.536,lng:0.088},
+    {name:"Gospel of Light Parish",addr:"552 Romford Road, Manor Park, London E12 5AF",area:"London",lat:51.550,lng:0.048},
+    {name:"Life Everlasting Parish",addr:"242 Romford Road, London E7 9HZ",area:"London",lat:51.545,lng:0.031},
+    {name:"Palace of Liberty Parish",addr:"696c High Road, Leytonstone, London E11 3AJ",area:"London",lat:51.568,lng:0.017},
+    {name:"Jehovah Elyon Parish",addr:"1000 Newham Way, East Ham, London E6 5JN",area:"London",lat:51.517,lng:0.062},
+    {name:"Ile Adura Parish (House of Prayer)",addr:"10 Beaumont Road, Plaistow, London E13 8RJ",area:"London",lat:51.523,lng:0.031},
+    {name:"Victory International Parish",addr:"2 Croombs Road, London E16 3RY",area:"London",lat:51.511,lng:0.029},
+    {name:"Beulah Parish",addr:"94A Plumstead High Street, London SE18 1SL",area:"London",lat:51.487,lng:0.082},
+    {name:"Winners Parish",addr:"1st Floor Macbean Centre, Macbean Street, Woolwich, London SE18 6LW",area:"London",lat:51.490,lng:0.065},
+    {name:"New Glory Parish",addr:"14 Parry Place, Woolwich, London SE18 6AN",area:"London",lat:51.489,lng:0.064},
+    {name:"God\u2019s Love is Eternal Parish",addr:"9 Clifford Road, London E16 4JW",area:"London",lat:51.513,lng:0.023},
+    {name:"Horeb of God Parish",addr:"54B North Woolwich Road, Canning Town, London E16 2AA",area:"London",lat:51.509,lng:0.017},
+    {name:"Erith Parish",addr:"33 Bexley Road, Erith DA8 1SH",area:"London",lat:51.475,lng:0.174},
+    {name:"Ayomide Parish",addr:"Unit G Queenyard, White Post Lane, Hackney, London E9 5EN",area:"London",lat:51.544,lng:-0.042},
+    {name:"Stratford Parish",addr:"1 Lochnager Street, London E14 0LA",area:"London",lat:51.515,lng:-0.013},
+    {name:"Founder\u2019s Parish",addr:"96 Argall Avenue, Leyton, London E10 7QE",area:"London",lat:51.573,lng:-0.009},
+    {name:"Castle of Peace (Itedo Alafia)",addr:"Unit 26, Sedgwick Street, Hackney, London E9 6AA",area:"London",lat:51.547,lng:-0.047},
+    {name:"El-Messiah Parish",addr:"164 Chatworth Road, London E5 0LT",area:"London",lat:51.553,lng:-0.050},
+    {name:"Adura Lere Parish",addr:"21 Towpath Road, Stonehill Business Park, Edmonton, London N18 3QX",area:"London",lat:51.616,lng:-0.036},
+    {name:"Hephzibah Parish",addr:"Unit 10 Imperial Works, Fountayne Road, Tottenham, London N15 4QL",area:"London",lat:51.583,lng:-0.066},
+    {name:"Ibukun Oluwa Parish",addr:"25 Belfast Road, London N8",area:"London",lat:51.580,lng:-0.109},
+    {name:"Redemption Parish",addr:"5 Tapp Street, London E1 5QU",area:"London",lat:51.519,lng:-0.066},
+    {name:"Celestial Parish",addr:"675 High Road, Tottenham, London N17 8AD",area:"London",lat:51.586,lng:-0.071},
+    {name:"Living Word Parish (Oro Iye)",addr:"1 Brunswick Square, Tottenham, London N17 8ES",area:"London",lat:51.588,lng:-0.068},
+    {name:"New Jerusalem Parish",addr:"Riverside Youth Centre, Grove Street, London SE8 3QQ",area:"London",lat:51.490,lng:-0.022},
+    {name:"Kingdom of Light Parish",addr:"165 Stoke Newington, Dalston, London N16 8BH",area:"London",lat:51.555,lng:-0.074},
+    {name:"Revelation Parish",addr:"Unit 4, 3-7 Leads Place, Off Tollington Park, London N4 3RH",area:"London",lat:51.560,lng:-0.107},
+    {name:"Edward Street Parish",addr:"St. Marks Centre, Edward Street, London SE14 6QX",area:"London",lat:51.478,lng:-0.036},
+    {name:"Harton Street Parish",addr:"2 Harton Street, London SE8 4DQ",area:"London",lat:51.487,lng:-0.030},
+    {name:"Voice of Jesus Christ Parish London",addr:"Unit 21 Orion Business Centre, Canal Way, Off Ilderton Road, London SE14 5RT",area:"London",lat:51.481,lng:-0.043},
+    {name:"Mercy Land Parish",addr:"305 New Cross Road, New Cross, London SE14 6AS",area:"London",lat:51.475,lng:-0.036},
+    {name:"Mercy Parish",addr:"123 Turnpike Lane, London N8 0DU",area:"London",lat:51.590,lng:-0.114},
+    {name:"North London Parish",addr:"29 Cloudesley Square, London N1 0HN",area:"London",lat:51.537,lng:-0.110},
+    {name:"Elephant & Castle Parish",addr:"187 Glengal Road, London SE15 6RS",area:"London",lat:51.482,lng:-0.068},
+    {name:"Jimmarta Parish",addr:"Unit 19 Thurrock Enterprise Centre, Maidstone Road, Grays RM17 6NF",area:"Essex",lat:51.479,lng:0.330},
+    {name:"City of the Living God Parish",addr:"Arch 834, Consort Road, Peckham, London SE15 2PR",area:"London",lat:51.471,lng:-0.059},
+    {name:"Christ\u2019s Ambassadors Parish",addr:"Unit B, 133 Copeland Industrial Estate, Peckham, London SE15 3SN",area:"London",lat:51.469,lng:-0.055},
+    {name:"Divine Destiny Parish London",addr:"23-25 Peckham High Street, London SE15 5EB",area:"London",lat:51.474,lng:-0.068},
+    {name:"Salvation of Jesus Parish",addr:"223-229 Rye Lane, Peckham, London SE15 4TZ",area:"London",lat:51.470,lng:-0.065},
+    {name:"Seventh Year Parish 2",addr:"57 Bridge Road, Grays RM17 6BZ",area:"Essex",lat:51.478,lng:0.326},
+    {name:"Okiki Imole Parish",addr:"149 Benhill Road, Camberwell, London SE5 7LZ",area:"London",lat:51.471,lng:-0.082},
+    {name:"Amazing Grace Parish",addr:"225 Perry Hill, Catford, London SE6 4HD",area:"London",lat:51.444,lng:-0.014},
+    {name:"Clapham Parish",addr:"204A Coldharbour Lane, Loughborough Junction, London SW9 8SA",area:"London",lat:51.469,lng:-0.109},
+    {name:"Sidcup Parish",addr:"53 High Street, St Mary Cray, Orpington BR5 3NJ",area:"London",lat:51.384,lng:0.116},
+    {name:"Alafia Parish",addr:"241 Cold Harbour Lane, London SW9 8RR",area:"London",lat:51.468,lng:-0.110},
+    {name:"Luli Central Parish 3",addr:"Warwick House, Overton Road, Brixton, London SW9 7JP",area:"London",lat:51.460,lng:-0.106},
+    {name:"Aduragbemi Power of Prayer Parish",addr:"Unit 2 The Fairway, Bush Fair, Harlow CM18 6LY",area:"Essex",lat:51.756,lng:0.111},
+    {name:"Covenant of God Parish",addr:"12 St. Aubyn\u2019s Road, Crystal Palace, London SE19 3AD",area:"London",lat:51.412,lng:-0.070},
+    {name:"Battersea Parish",addr:"Caius House, Holman Road, Off Lombard Road, Battersea, London SW11 3RL",area:"London",lat:51.473,lng:-0.166},
+    {name:"Crown of Glory Parish",addr:"Mayfield Park Road, Thornton Heath, Croydon CR7 6DN",area:"London",lat:51.396,lng:-0.110},
+    {name:"Christ Royal Parish",addr:"152 Mount Pleasant, Wembley HA0 1UE",area:"London",lat:51.550,lng:-0.293},
+    {name:"St Bartholomew\u2019s Parish",addr:"St Bartholomew\u2019s Chapel, High Street, Rochester ME1 1DP",area:"Kent",lat:51.392,lng:0.504},
+    {name:"Greater London Parish",addr:"12A Cranleigh Gardens, Southall UB1 2BZ",area:"London",lat:51.510,lng:-0.378},
+    {name:"St. Emmanuel Parish",addr:"Unit 38, 141 New Bedford Road, Luton LU3 1LF",area:"Bedfordshire",lat:51.883,lng:-0.414},
+    {name:"Christ Power Parish",addr:"Unit 9, 160 Fazeley Street, Birmingham B5 5RS",area:"Midlands",lat:52.476,lng:-1.893},
+    {name:"Bristol Parish",addr:"8 Witch Hazel Road, Whitchurch, Bristol BS13 0QE",area:"South West",lat:51.487,lng:-2.546},
+    {name:"Manchester 1 Parish",addr:"1 Parkfield Street, Manchester M14 4PN",area:"North West",lat:53.434,lng:-2.235},
+    {name:"New Jerusalem Central Parish",addr:"63-65 Baring Street, Manchester M1 2PY",area:"North West",lat:53.479,lng:-2.225},
+    {name:"Agbala Iyanu Oluwa",addr:"5-6 Clifton Street, Newton Heath, Manchester M40 8HN",area:"North West",lat:53.501,lng:-2.190},
+    {name:"Ileri Oluwa Parish",addr:"Unit 12, Vickers Street, Miles Platting, Manchester M40 8EF",area:"North West",lat:53.497,lng:-2.213},
+    {name:"Jehovah Emmanuel Parish",addr:"Unit 12 Dale House, Vickers Street, Miles Platting, Manchester M40 8EF",area:"North West",lat:53.497,lng:-2.213},
+    {name:"Ebenezer Parish 2",addr:"1-7 Bent Street, Cheetham Hill, Manchester M8 8NN",area:"North West",lat:53.517,lng:-2.241},
+    {name:"Salvation Ark Parish",addr:"49/51 Orpington Road, Off Church Lane, Harpurhey, Manchester M9 5PA",area:"North West",lat:53.517,lng:-2.217},
+    {name:"Manchester Parish",addr:"20 Peakdale Avenue, Manchester M8 5QB",area:"North West",lat:53.524,lng:-2.237},
+    {name:"God\u2019s Own Parish",addr:"92 Green Road, Leeds LS6 6LD",area:"Yorkshire",lat:53.821,lng:-1.542},
+    {name:"Elijah Parish",addr:"15 Station Street, Balbriggan, Dublin",area:"Ireland",lat:53.611,lng:-6.183},
+    {name:"Bethesda Parish",addr:"3/5 Sweeneys Terrace, Dublin",area:"Ireland",lat:53.354,lng:-6.261},
+    {name:"Luli Parish",addr:"Unit 4 Mullingar Business Park, Mullingar, Co. Westmeath",area:"Ireland",lat:53.532,lng:-7.342}
+  ];
+
+  function toRad(deg) { return deg * Math.PI / 180; }
+
+  function haversine(lat1, lng1, lat2, lng2) {
+    var R = 6371;
+    var dLat = toRad(lat2 - lat1);
+    var dLng = toRad(lng2 - lng1);
+    var a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+            Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+            Math.sin(dLng/2) * Math.sin(dLng/2);
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function getParishData(postcode, callback) {
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', 'https://api.postcodes.io/postcodes/' + encodeURIComponent(postcode.trim().toUpperCase()));
+    xhr.onload = function() {
+      if (xhr.status === 200) {
+        var data = JSON.parse(xhr.responseText);
+        if (data.status === 200 && data.result) {
+          callback(null, { lat: data.result.latitude, lng: data.result.longitude });
+        } else {
+          callback('Postcode not found. Please check and try again.');
+        }
+      } else {
+        callback('Could not validate postcode. Please check and try again.');
+      }
+    };
+    xhr.onerror = function() { callback('Network error. Please try again.'); };
+    xhr.send();
+  }
+
+  var input = document.getElementById('postcodeInput');
+  var searchBtn = document.getElementById('searchBtn');
+  var errorEl = document.getElementById('parishError');
+  var loadingEl = document.getElementById('parishLoading');
+  var resultsEl = document.getElementById('parishResults');
+  var resultsList = document.getElementById('resultsList');
+  var resultCount = document.getElementById('resultCount');
+  var emptyEl = document.getElementById('parishEmpty');
+
+  function search() {
+    var postcode = input.value.trim();
+    if (!postcode) {
+      showError('Please enter a postcode.');
+      return;
+    }
+    hideError();
+    resultsEl.classList.remove('show');
+    emptyEl.classList.remove('show');
+    loadingEl.classList.add('show');
+
+    getParishData(postcode, function(err, coords) {
+      loadingEl.classList.remove('show');
+      if (err) { showError(err); return; }
+
+      var sorted = parishes.map(function(p) {
+        var dist = haversine(coords.lat, coords.lng, p.lat, p.lng);
+        return { name: p.name, addr: p.addr, area: p.area, distance: dist };
+      }).sort(function(a, b) { return a.distance - b.distance; });
+
+      if (sorted.length === 0) {
+        emptyEl.classList.add('show');
+        return;
+      }
+
+      resultCount.textContent = sorted.length + ' parish' + (sorted.length > 1 ? 'es' : '') + ' found near ' + postcode.trim().toUpperCase();
+      resultsList.innerHTML = '';
+      sorted.forEach(function(p) {
+        var miles = Math.round(p.distance * 0.621371);
+        var km = Math.round(p.distance);
+        var el = document.createElement('div');
+        el.className = 'parish-result';
+        el.innerHTML =
+          '<div class="parish-result-info"><div class="parish-result-name">' + p.name + '</div><div class="parish-result-province">' + p.addr + '</div></div>' +
+          '<div class="parish-result-distance">' + miles + ' mi</div>';
+        resultsList.appendChild(el);
+      });
+      resultsEl.classList.add('show');
+    });
+  }
+
+  function showError(msg) {
+    errorEl.textContent = msg;
+    errorEl.classList.add('show');
+  }
+  function hideError() { errorEl.classList.remove('show'); }
+
+  searchBtn.addEventListener('click', search);
+  input.addEventListener('keydown', function(e) { if (e.key === 'Enter') search(); });
+})();
+</script>
+<footer class="site-footer">
+<div class="container">
+  <div class="footer-divider"></div>
+  <div class="footer-main">
+    <div class="footer-brand-block">
+      <div class="footer-brand">☧ CCC UK Diocese</div>
+      <p class="footer-desc">The Celestial Church of Christ UK Diocese — proclaiming the Lordship of Jesus Christ across the United Kingdom.</p>
+    </div>
+    <div class="footer-links-block">
+      <h4>About</h4>
+      <ul>
+        <li><a href="/about/">Overview</a></li>
+        <li><a href="/about/leadership.html">Leadership</a></li>
+        <li><a href="/about/history.html">History</a></li>
+        <li><a href="/faith/doctrines.html">Doctrines</a></li>
+        <li><a href="/faith/tenets.html">Tenets of Faith</a></li>
+      </ul>
+    </div>
+    <div class="footer-links-block">
+      <h4>Ministries</h4>
+      <ul>
+        <li><a href="/ministries/youth.html">Youth</a></li>
+        <li><a href="/ministries/choir.html">Choir &amp; Worship</a></li>
+        <li><a href="/ministries/welfare.html">Welfare &amp; Outreach</a></li>
+        <li><a href="/parishes/find.html">Find a Parish</a></li>
+      </ul>
+    </div>
+    <div class="footer-links-block">
+      <h4>Connect</h4>
+      <ul>
+        <li><a href="/contact/">Contact Us</a></li>
+        <li><a href="/news/">News &amp; Events</a></li>
+      </ul>
+      <div class="footer-social">
+        <a href="#" aria-label="Facebook">f</a>
+        <a href="#" aria-label="YouTube">&#x25B6;</a>
+        <a href="#" aria-label="Instagram">&#x25A0;</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-legal">
+    <span>&copy; 2024 Celestial Church of Christ UK Diocese</span>
+    <span class="footer-legal-links">
+      <a href="#">Accessibility</a>
+      <a href="#">Privacy Policy</a>
+    </span>
+  </div>
+</div>
+</footer>
+<script src="../assets/js/main.js"></script>
+</body>
+</html>
